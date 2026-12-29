@@ -1,0 +1,54 @@
+local Players = game:GetService("Players")
+local UIS = game:GetService("UserInputService")
+local RunService = game:GetService("RunService")
+
+local player = Players.LocalPlayer
+local camera = workspace.CurrentCamera
+
+local aiming = false
+local range = 100
+
+local function getTarget()
+    local closest = nil
+    local shortest = range
+
+    for _, target in ipairs(Players:GetPlayers()) do
+        if target ~= player and target.Character then
+            local head = target.Character:FindFirstChild("Head")
+
+            if head then
+                local distance = (head.Position - camera.CFrame.Position).Magnitude
+                if distance < shortest then
+                    shortest = distance
+                    closest = head
+                end
+            end
+        end
+    end
+
+    return closest
+end
+
+UIS.InputBegan:Connect(function(input, processed)
+    if input.UserInputType == Enum.UserInputType.MouseButton2 then
+        aiming = true
+    end
+end)
+
+UIS.InputEnded:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton2 then
+        aiming = false
+    end
+end)
+
+RunService.RenderStepped:Connect(function()
+    if aiming then
+        local target = getTarget()
+        if target then
+            camera.CFrame = CFrame.lookAt(
+                camera.CFrame.Position,
+                target.Position
+            )
+        end
+    end
+end)
